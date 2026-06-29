@@ -1,0 +1,48 @@
+<%- include('partials/header'); -%>
+
+<form>
+  <h2>Sign up</h2>
+  <label for="email">Email</label>
+  <input type="text" name="email" required/>
+  <div class="email error"></div>
+  <label for="password">Password</label>
+  <input type="password" name="password" required/>
+  <div class="password error"></div>
+  <button type="submit">Sign up</button>
+</form>
+<script>
+  const emailError = document.querySelector('.email.error')
+  const passwordError = document.querySelector('.password.error')
+  const form = document.querySelector('form')
+  form.addEventListener('submit' , (e)=>{
+    e.preventDefault();
+    const email = form.email.value;
+    const password = form.password.value
+    newUser(email , password);
+  })
+  async function newUser(email , password) {
+   const resource = await fetch('http://localhost:5000/signup' , {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body: JSON.stringify({
+      email,
+      password
+    })
+   }
+  ) 
+  const data = await resource.json();
+  console.log(data);
+  if(data.error) {
+    emailError.textContent = data.error.email;
+    passwordError.textContent = data.error.password;
+  }
+  if(data.user) {
+    location.assign('/');
+  }
+     
+    
+  }
+</script>
+<%- include('partials/footer'); -%>
